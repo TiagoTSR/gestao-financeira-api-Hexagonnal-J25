@@ -26,3 +26,8 @@ Thumbs.db
 
 # Testes (opcional, se quiser garantir que não vão para a imagem)
 src/test/
+# Segredos e frontends não são necessários para construir a imagem da API
+.env
+.env.*
+gestao-financeira-frontAngular/
+gestao-front-react/

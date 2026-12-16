@@ -70,7 +70,7 @@ class SecurityConfigTest {
     @DisplayName("Deve fornecer repositório de CSRF token configurado")
     void deveFornecerCsrfTokenRepository() {
         SecurityConfig config = new SecurityConfig(jwtAuthenticationFilter, rateLimitingFilter, DEFAULT_ORIGINS, false);
-        CsrfTokenRepository repository = config.csrfTokenRepository();
+        CsrfTokenRepository repository = config.csrfTokenRepository(true, "None");
 
         assertThat(repository).isNotNull();
     }
@@ -79,7 +79,7 @@ class SecurityConfigTest {
     @DisplayName("Deve configurar cookie CSRF para chamadas cross-origin via HTTPS")
     void deveConfigurarCookieCsrfParaChamadasCrossOrigin() {
         SecurityConfig config = new SecurityConfig(jwtAuthenticationFilter, rateLimitingFilter, DEFAULT_ORIGINS, false);
-        CsrfTokenRepository repository = config.csrfTokenRepository();
+        CsrfTokenRepository repository = config.csrfTokenRepository(true, "None");
         MockServletContext servletContext = new MockServletContext();
         servletContext.setMajorVersion(6);
         MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
@@ -90,6 +90,21 @@ class SecurityConfigTest {
 
         assertThat(response.getHeader("Set-Cookie"))
                 .contains("Secure");
+    }
+
+    @Test
+    @DisplayName("Deve permitir cookie CSRF local em HTTP")
+    void deveConfigurarCookieCsrfParaHttpLocal() {
+        SecurityConfig config = new SecurityConfig(jwtAuthenticationFilter, rateLimitingFilter, DEFAULT_ORIGINS, false);
+        CsrfTokenRepository repository = config.csrfTokenRepository(false, "Lax");
+        MockServletContext context = new MockServletContext();
+        context.setMajorVersion(6);
+        MockHttpServletRequest request = new MockHttpServletRequest(context);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        repository.saveToken(repository.generateToken(request), request, response);
+
+        assertThat(response.getHeader("Set-Cookie")).doesNotContain("Secure");
     }
 
     @Test

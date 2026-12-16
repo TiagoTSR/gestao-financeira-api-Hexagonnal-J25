@@ -336,3 +336,8 @@ O projeto segue as convenções do **Conventional Commits**:
 Desenvolvido por **Tiago Silva Rufiniano**  
 - **GitHub:** [@TiagoTSR](https://github.com/TiagoTSR)
 - **Repositório do Frontend:** [gestao-financeira-frontAngular](https://github.com/TiagoTSR/gestao-financeira-frontAngular)
+### Autenticação e ambientes
+
+O `.env` da raiz é usado pelo Docker Compose local; ele não configura os serviços hospedados. Para o Compose, configure as variáveis de `.env.example` e execute `docker compose up --build`. A API fica na porta 8081 do host (o Angular de desenvolvimento aponta para 8081 por padrão e o React pode usar `NEXT_PUBLIC_API_URL=http://localhost:8081`). Volumes PostgreSQL existentes conservam as credenciais com que foram criados; alterar o `.env` não altera automaticamente o usuário do banco existente.
+
+Para frontends em um domínio diferente da API, configure na hospedagem da API `JWT_SECRET`, as credenciais reais de banco e RabbitMQ, `COOKIE_SECURE=true`, `COOKIE_SAME_SITE=None` e `CORS_ALLOWED_ORIGINS` com as origens HTTPS exatas dos frontends, separadas por vírgula. Configure `NEXT_PUBLIC_API_URL` na hospedagem do React antes do build. O Angular usa a URL em `src/environments/environment.ts` no build de produção. Confirme que `/auth/csrf` responde e que o navegador permite cookies entre sites; sem o cookie CSRF, operações de escrita e login não funcionam.

@@ -50,15 +50,17 @@ public class SecurityConfig {
     }
 
     @Bean
-    public CsrfTokenRepository csrfTokenRepository() {
+    public CsrfTokenRepository csrfTokenRepository(
+            @Value("${api.security.cookie.secure:false}") boolean secure,
+            @Value("${api.security.cookie.same-site:Lax}") String sameSite) {
         CookieCsrfTokenRepository repository = new CookieCsrfTokenRepository();
         repository.setCookiePath("/");
-        repository.setCookieCustomizer(cookie -> cookie.sameSite("None").secure(true));
+        repository.setCookieCustomizer(cookie -> cookie.sameSite(sameSite).secure(secure));
         return repository;
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, CsrfTokenRepository csrfTokenRepository) {
         try {
             http
                     .cors(Customizer.withDefaults())
@@ -89,7 +91,8 @@ public class SecurityConfig {
                             org.springframework.security.web.session.DisableEncodeUrlFilter.class)
                     .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                     .csrf(csrf -> csrf
-                            .csrfTokenRepository(csrfTokenRepository())
+                            .csrfTokenRepository(csrfTokenRepository)
+                            .sessionAuthenticationStrategy(new org.springframework.security.web.authentication.session.NullAuthenticatedSessionStrategy())
                             .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
                     .addFilterAfter(new CsrfCookieFilter(), CsrfFilter.class);
 
