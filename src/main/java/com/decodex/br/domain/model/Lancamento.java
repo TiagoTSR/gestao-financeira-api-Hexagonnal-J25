@@ -16,7 +16,7 @@ import com.decodex.br.domain.annotation.Default;
 
 public class Lancamento {
 
-    private UUID id;
+    private final UUID id;
 
     private String descricao;
 
@@ -42,42 +42,34 @@ public class Lancamento {
 
     private Integer totalParcelas;
 
-    public Lancamento(UUID id, String descricao, LocalDate dataVencimento, LocalDate dataPagamento, BigDecimal valor,
-            String observacao, TipoLancamento tipo, Categoria categoria, Pessoa pessoa) {
-        this(id, descricao, dataVencimento, dataPagamento, valor, observacao, tipo, categoria, pessoa,
-             (dataPagamento != null && tipo != null) ? tipo.getStatusQuitado() : StatusLancamento.PENDENTE,
-             (dataPagamento != null) ? valor : null, 1, 1);
-    }
+    public record DadosBasicos(UUID id, String descricao, LocalDate dataVencimento, LocalDate dataPagamento,
+                               BigDecimal valor, String observacao, TipoLancamento tipo,
+                               Categoria categoria, Pessoa pessoa) {}
+
+    public record Detalhes(StatusLancamento status, BigDecimal valorPago,
+                           Integer numeroParcela, Integer totalParcelas) {}
 
     @Default
-    public Lancamento(UUID id, String descricao, LocalDate dataVencimento, LocalDate dataPagamento, BigDecimal valor,
-            String observacao, TipoLancamento tipo, Categoria categoria, Pessoa pessoa, StatusLancamento status,
-            BigDecimal valorPago, Integer numeroParcela, Integer totalParcelas) {
-        this.id = id;
-        this.descricao = validarDescricao(descricao);
-        this.dataVencimento = validarDataVencimento(dataVencimento);
-        this.dataPagamento = dataPagamento;
-        this.valor = validarValor(valor);
-        this.observacao = observacao;
-        this.tipo = validarTipo(tipo);
-        this.categoria = validarCategoria(categoria);
-        this.pessoa = validarPessoa(pessoa);
-        StatusLancamento statusInicial = status != null ? status : ((dataPagamento != null) ? this.tipo.getStatusQuitado() : StatusLancamento.PENDENTE);
+    public Lancamento(DadosBasicos dados, Detalhes detalhes) {
+        this.id = dados.id();
+        this.descricao = validarDescricao(dados.descricao());
+        this.dataVencimento = validarDataVencimento(dados.dataVencimento());
+        this.dataPagamento = dados.dataPagamento();
+        this.valor = validarValor(dados.valor());
+        this.observacao = dados.observacao();
+        this.tipo = validarTipo(dados.tipo());
+        this.categoria = validarCategoria(dados.categoria());
+        this.pessoa = validarPessoa(dados.pessoa());
+        StatusLancamento statusPadrao = dataPagamento != null ? this.tipo.getStatusQuitado() : StatusLancamento.PENDENTE;
+        StatusLancamento statusInicial = detalhes != null && detalhes.status() != null ? detalhes.status() : statusPadrao;
         this.status = validarStatus(statusInicial, this.tipo);
-        this.valorPago = valorPago;
-        this.numeroParcela = numeroParcela != null ? numeroParcela : 1;
-        this.totalParcelas = totalParcelas != null ? totalParcelas : 1;
+        this.valorPago = detalhes != null ? detalhes.valorPago() : valorPagoPadrao();
+        this.numeroParcela = detalhes != null && detalhes.numeroParcela() != null ? detalhes.numeroParcela() : 1;
+        this.totalParcelas = detalhes != null && detalhes.totalParcelas() != null ? detalhes.totalParcelas() : 1;
     }
 
-    public Lancamento(String descricao, LocalDate dataVencimento, LocalDate dataPagamento, BigDecimal valor,
-            String observacao, TipoLancamento tipo, Categoria categoria, Pessoa pessoa) {
-        this(null, descricao, dataVencimento, dataPagamento, valor, observacao, tipo, categoria, pessoa);
-    }
-
-    public Lancamento(String descricao, LocalDate dataVencimento, LocalDate dataPagamento, BigDecimal valor,
-            String observacao, TipoLancamento tipo, Categoria categoria, Pessoa pessoa, StatusLancamento status,
-            BigDecimal valorPago, Integer numeroParcela, Integer totalParcelas) {
-        this(null, descricao, dataVencimento, dataPagamento, valor, observacao, tipo, categoria, pessoa, status, valorPago, numeroParcela, totalParcelas);
+    private BigDecimal valorPagoPadrao() {
+        return dataPagamento != null ? valor : null;
     }
 
     public void alterarDescricao(String novaDescricao) {
@@ -125,7 +117,7 @@ public class Lancamento {
     }
 
     public void quitar(LocalDate dataPagamento, BigDecimal valorPago) {
-        this.dataPagamento = dataPagamento != null ? dataPagamento : LocalDate.now();
+        this.dataPagamento = dataPagamento != null ? dataPagamento : LocalDate.now(java.time.ZoneId.systemDefault());
         this.valorPago = valorPago != null ? validarValor(valorPago) : this.valor;
         this.status = this.tipo.getStatusQuitado();
     }
@@ -156,9 +148,19 @@ public class Lancamento {
         this.totalParcelas = novoTotalParcelas != null ? novoTotalParcelas : 1;
     }
 
-    public void atualizar(String novaDescricao, LocalDate novaDataVencimento, LocalDate novaDataPagamento,
-                          BigDecimal novoValor, String novaObservacao, TipoLancamento novoTipo,
-                          Categoria novaCategoria, Pessoa novaPessoa) {
+    public record Atualizacao(String descricao, LocalDate dataVencimento, LocalDate dataPagamento,
+                              BigDecimal valor, String observacao, TipoLancamento tipo,
+                              Categoria categoria, Pessoa pessoa) {}
+
+    public void atualizar(Atualizacao dados) {
+        String novaDescricao = dados.descricao();
+        LocalDate novaDataVencimento = dados.dataVencimento();
+        LocalDate novaDataPagamento = dados.dataPagamento();
+        BigDecimal novoValor = dados.valor();
+        String novaObservacao = dados.observacao();
+        TipoLancamento novoTipo = dados.tipo();
+        Categoria novaCategoria = dados.categoria();
+        Pessoa novaPessoa = dados.pessoa();
         String descricaoValidada = validarDescricao(novaDescricao);
         LocalDate vencimentoValidado = validarDataVencimento(novaDataVencimento);
         BigDecimal valorValidado = validarValor(novoValor);
@@ -190,7 +192,7 @@ public class Lancamento {
 
     public void atualizarCampos(Lancamento novosDados) {
         if (novosDados != null) {
-            atualizar(
+            atualizar(new Atualizacao(
                 novosDados.descricao,
                 novosDados.dataVencimento,
                 novosDados.dataPagamento,
@@ -199,7 +201,7 @@ public class Lancamento {
                 novosDados.tipo,
                 novosDados.categoria,
                 novosDados.pessoa
-            );
+            ));
             if (novosDados.status != null) {
                 this.status = validarStatus(novosDados.status, this.tipo);
             }

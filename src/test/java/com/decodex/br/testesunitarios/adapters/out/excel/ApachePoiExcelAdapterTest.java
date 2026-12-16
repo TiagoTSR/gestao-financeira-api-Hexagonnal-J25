@@ -31,21 +31,7 @@ class ApachePoiExcelAdapterTest {
         Pessoa pessoa = new Pessoa(UUID.randomUUID(), "Maria Oliveira");
         Categoria categoria = new Categoria(UUID.randomUUID(), "Alimentação");
 
-        Lancamento lancamento = new Lancamento(
-                UUID.randomUUID(),
-                "Supermercado Mensal",
-                LocalDate.of(2026, 10, 15),
-                LocalDate.of(2026, 10, 14),
-                new BigDecimal("650.00"),
-                "Compras do mês",
-                TipoLancamento.DESPESA,
-                categoria,
-                pessoa,
-                StatusLancamento.PAGO,
-                new BigDecimal("650.00"),
-                1,
-                1
-        );
+        Lancamento lancamento = new Lancamento(new Lancamento.DadosBasicos(UUID.randomUUID(), "Supermercado Mensal", LocalDate.of(2026, 10, 15), LocalDate.of(2026, 10, 14), new BigDecimal("650.00"), "Compras do mês", TipoLancamento.DESPESA, categoria, pessoa), new Lancamento.Detalhes(StatusLancamento.PAGO, new BigDecimal("650.00"), 1, 1));
 
         LancamentoEstatisticaPessoa est = new LancamentoEstatisticaPessoa(
                 TipoLancamento.DESPESA, pessoa, new BigDecimal("650.00")

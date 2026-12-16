@@ -39,9 +39,7 @@ class OpenHtmlToPdfAdapterTest {
     void testGerarRelatorio() {
         Pessoa p = new Pessoa(UUID.randomUUID(), "Teste");
         Categoria c = new Categoria(UUID.randomUUID(), "Alimentacao");
-        Lancamento l = new Lancamento(UUID.randomUUID(), "Almoco", LocalDate.now(), LocalDate.now(),
-                new BigDecimal("50.00"), "", TipoLancamento.DESPESA, c, p, StatusLancamento.PAGO,
-                new BigDecimal("50.00"), 1, 1);
+        Lancamento l = new Lancamento(new Lancamento.DadosBasicos(UUID.randomUUID(), "Almoco", LocalDate.now(), LocalDate.now(), new BigDecimal("50.00"), "", TipoLancamento.DESPESA, c, p), new Lancamento.Detalhes(StatusLancamento.PAGO, new BigDecimal("50.00"), 1, 1));
         LancamentoEstatisticaPessoa est = new LancamentoEstatisticaPessoa(
                 TipoLancamento.DESPESA, p, new BigDecimal("50.00"));
 

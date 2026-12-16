@@ -72,8 +72,7 @@ class LancamentoControllerUnitarioTest {
     }
 
     private Lancamento lancamentoFake() {
-        return new Lancamento(lancamentoId, "Salário", LocalDate.now(), null, BigDecimal.TEN, null, 
-                              TipoLancamento.RECEITA, new Categoria(categoriaId, "Renda"), pessoaFake());
+        return new Lancamento(new Lancamento.DadosBasicos(lancamentoId, "Salário", LocalDate.now(), null, BigDecimal.TEN, null, TipoLancamento.RECEITA, new Categoria(categoriaId, "Renda"), pessoaFake()), null);
     }
 
     @Test

@@ -78,7 +78,7 @@ public class LancamentoApplicationService implements LancamentoUseCase {
         Pessoa pessoa = buscarPessoa(dto.pessoaId());
         validarPessoaAtiva(pessoa);
 
-        existing.atualizar(
+        existing.atualizar(new Lancamento.Atualizacao(
             dto.descricao(),
             dto.dataVencimento(),
             dto.dataPagamento(),
@@ -87,7 +87,7 @@ public class LancamentoApplicationService implements LancamentoUseCase {
             dto.tipo(),
             categoria,
             pessoa
-        );
+        ));
         return repository.save(existing);
     }
 
@@ -109,7 +109,7 @@ public class LancamentoApplicationService implements LancamentoUseCase {
         Lancamento existing = findById(id);
         LocalDate dataPag = (baixaDTO != null && baixaDTO.dataPagamento() != null)
                 ? baixaDTO.dataPagamento()
-                : LocalDate.now();
+                : LocalDate.now(java.time.ZoneId.systemDefault());
         BigDecimal valorPag = (baixaDTO != null && baixaDTO.valorPago() != null)
                 ? baixaDTO.valorPago()
                 : existing.getValor();

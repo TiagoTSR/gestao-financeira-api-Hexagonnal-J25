@@ -105,10 +105,7 @@ class LancamentoDTOMapperTest {
     @Test
     void update_ShouldAtualizarLancamento_QuandoToDomainEAtualizarCamposCombinados() {
         UUID lancamentoId = UUID.randomUUID();
-        Lancamento existing = new Lancamento(
-            lancamentoId, "Descrição Antiga", LocalDate.now(), null,
-            BigDecimal.ZERO, "", TipoLancamento.DESPESA, categoria, pessoa
-        );
+        Lancamento existing = new Lancamento(new Lancamento.DadosBasicos(lancamentoId, "Descrição Antiga", LocalDate.now(), null, BigDecimal.ZERO, "", TipoLancamento.DESPESA, categoria, pessoa), null);
 
         UUID novaCatId = UUID.randomUUID();
         UUID novaPesId = UUID.randomUUID();
@@ -150,11 +147,7 @@ class LancamentoDTOMapperTest {
         Categoria cat = new Categoria(catId3, "Categoria DTO");
         Pessoa pes = new Pessoa(pesId3, "Pessoa DTO", enderecoDTO, true);
 
-        Lancamento lancamento = new Lancamento(
-            lancId, "Descrição", LocalDate.of(2025, 5, 5),
-            LocalDate.of(2025, 5, 6), new BigDecimal("99.99"),
-            "Obs", TipoLancamento.DESPESA, cat, pes
-        );
+        Lancamento lancamento = new Lancamento(new Lancamento.DadosBasicos(lancId, "Descrição", LocalDate.of(2025, 5, 5), LocalDate.of(2025, 5, 6), new BigDecimal("99.99"), "Obs", TipoLancamento.DESPESA, cat, pes), null);
 
         LancamentoResponseDTO responseDTO = mapper.toDTO(lancamento);
 
@@ -182,20 +175,14 @@ class LancamentoDTOMapperTest {
 
     @Test
     void lancamentoConstructor_ShouldThrow_WhenCategoriaIsNull() {
-        assertThatThrownBy(() -> new Lancamento(
-            null, "Descrição", LocalDate.now(), null,
-            BigDecimal.ONE, null, TipoLancamento.DESPESA, null, pessoa
-        ))
+        assertThatThrownBy(() -> new Lancamento(new Lancamento.DadosBasicos(null, "Descrição", LocalDate.now(), null, BigDecimal.ONE, null, TipoLancamento.DESPESA, null, pessoa), null))
             .isInstanceOf(RegraDeNegocioException.class)
             .hasMessageContaining("Categoria");
     }
 
     @Test
     void lancamentoConstructor_ShouldThrow_WhenPessoaIsNull() {
-        assertThatThrownBy(() -> new Lancamento(
-            null, "Descrição", LocalDate.now(), null,
-            BigDecimal.ONE, null, TipoLancamento.DESPESA, categoria, null
-        ))
+        assertThatThrownBy(() -> new Lancamento(new Lancamento.DadosBasicos(null, "Descrição", LocalDate.now(), null, BigDecimal.ONE, null, TipoLancamento.DESPESA, categoria, null), null))
             .isInstanceOf(RegraDeNegocioException.class)
             .hasMessageContaining("Pessoa");
     }

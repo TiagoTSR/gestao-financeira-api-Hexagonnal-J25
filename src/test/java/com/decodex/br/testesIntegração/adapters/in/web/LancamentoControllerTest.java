@@ -95,10 +95,7 @@ class LancamentoControllerTest {
         Categoria categoria = categoriaFake(catId, "Alimentação");
         Pessoa pessoa = pessoaFake(pesId, "João Silva");
         
-        Lancamento lancamentoSalvo = new Lancamento(
-            lancId, "Salário", LocalDate.of(2025, 6, 10), null, new BigDecimal("6500.00"),
-            "Referente a maio", TipoLancamento.RECEITA, categoria, pessoa
-        );
+        Lancamento lancamentoSalvo = new Lancamento(new Lancamento.DadosBasicos(lancId, "Salário", LocalDate.of(2025, 6, 10), null, new BigDecimal("6500.00"), "Referente a maio", TipoLancamento.RECEITA, categoria, pessoa), null);
 
         when(lancamentoInputPort.create(any(LancamentoCreateCommand.class))).thenReturn(lancamentoSalvo);
 
@@ -135,10 +132,7 @@ class LancamentoControllerTest {
         UUID catId = UUID.randomUUID();
         UUID pesId = UUID.randomUUID();
 
-        Lancamento lancamento = new Lancamento(
-            lancId, "Cinema", LocalDate.of(2025, 6, 15), null, new BigDecimal("50.00"),
-            null, TipoLancamento.DESPESA, categoriaFake(catId, "Lazer"), pessoaFake(pesId, "Maria")
-        );
+        Lancamento lancamento = new Lancamento(new Lancamento.DadosBasicos(lancId, "Cinema", LocalDate.of(2025, 6, 15), null, new BigDecimal("50.00"), null, TipoLancamento.DESPESA, categoriaFake(catId, "Lazer"), pessoaFake(pesId, "Maria")), null);
 
         when(lancamentoInputPort.findById(lancId)).thenReturn(lancamento);
 
@@ -154,10 +148,7 @@ class LancamentoControllerTest {
         UUID catId = UUID.randomUUID();
         UUID pesId = UUID.randomUUID();
 
-        Lancamento lancamento = new Lancamento(
-            lancId, "Salário", LocalDate.of(2025, 6, 10), null, new BigDecimal("6500.00"),
-            null, TipoLancamento.RECEITA, categoriaFake(catId, "Renda"), pessoaFake(pesId, "João")
-        );
+        Lancamento lancamento = new Lancamento(new Lancamento.DadosBasicos(lancId, "Salário", LocalDate.of(2025, 6, 10), null, new BigDecimal("6500.00"), null, TipoLancamento.RECEITA, categoriaFake(catId, "Renda"), pessoaFake(pesId, "João")), null);
 
         PageResult<Lancamento> pageResult = new PageResult<>(
                 List.of(lancamento), 0, 10, 1L, 1
@@ -189,10 +180,7 @@ class LancamentoControllerTest {
         Categoria categoria = categoriaFake(catId, "Moradia");
         Pessoa pessoa = pessoaFake(pesId, "Proprietário");
         
-        Lancamento lancamentoAtualizado = new Lancamento(
-            lancId, "Aluguel", LocalDate.of(2025, 6, 5), LocalDate.of(2025, 6, 5), new BigDecimal("1200.00"),
-            null, TipoLancamento.DESPESA, categoria, pessoa
-        );
+        Lancamento lancamentoAtualizado = new Lancamento(new Lancamento.DadosBasicos(lancId, "Aluguel", LocalDate.of(2025, 6, 5), LocalDate.of(2025, 6, 5), new BigDecimal("1200.00"), null, TipoLancamento.DESPESA, categoria, pessoa), null);
 
         when(lancamentoInputPort.update(eq(lancId), any(LancamentoUpdateCommand.class))).thenReturn(lancamentoAtualizado);
 

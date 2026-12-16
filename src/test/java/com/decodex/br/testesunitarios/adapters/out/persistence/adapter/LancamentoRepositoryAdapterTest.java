@@ -64,10 +64,7 @@ class LancamentoRepositoryAdapterTest {
         Endereco endereco = new Endereco("Rua A", "10", null, "Centro", "00000-000", "São Paulo", "SP");
         Pessoa pessoa = new Pessoa(UUID.randomUUID(), "João Silva", endereco, true);
 
-        domainLancamento = new Lancamento(
-            lancamentoId, "Conta de luz", LocalDate.of(2025, 6, 10), null,
-            new BigDecimal("350.00"), "Observação teste", TipoLancamento.DESPESA, categoria, pessoa
-        );
+        domainLancamento = new Lancamento(new Lancamento.DadosBasicos(lancamentoId, "Conta de luz", LocalDate.of(2025, 6, 10), null, new BigDecimal("350.00"), "Observação teste", TipoLancamento.DESPESA, categoria, pessoa), null);
 
         lancamentoEntity = new LancamentoEntity();
         lancamentoEntity.setId(lancamentoId);

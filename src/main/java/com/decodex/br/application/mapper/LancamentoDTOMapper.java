@@ -29,35 +29,26 @@ public interface LancamentoDTOMapper {
         return toDomainInternal(dto, categoria, pessoa);
     }
 
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "descricao", source = "dto.descricao")
-    @Mapping(target = "dataVencimento", source = "dto.dataVencimento")
-    @Mapping(target = "dataPagamento", source = "dto.dataPagamento")
-    @Mapping(target = "valor", source = "dto.valor")
-    @Mapping(target = "observacao", source = "dto.observacao")
-    @Mapping(target = "tipo", source = "dto.tipo")
-    @Mapping(target = "categoria", source = "categoria")
-    @Mapping(target = "pessoa", source = "pessoa")
-    @Mapping(target = "status", source = "dto.status")
-    @Mapping(target = "valorPago", source = "dto.valorPago")
-    @Mapping(target = "numeroParcela", source = "dto.numeroParcela")
-    @Mapping(target = "totalParcelas", source = "dto.totalParcelas")
-    Lancamento toDomainInternal(LancamentoCreateDTO dto, Categoria categoria, Pessoa pessoa);
+    default Lancamento toDomainInternal(LancamentoCreateDTO dto, Categoria categoria, Pessoa pessoa) {
+        if (dto == null) return null;
+        Lancamento.DadosBasicos dados = new Lancamento.DadosBasicos(null,
+                dto.descricao(), dto.dataVencimento(),
+                dto.dataPagamento(), dto.valor(),
+                dto.observacao(), dto.tipo(), categoria, pessoa);
+        Lancamento.Detalhes detalhes = new Lancamento.Detalhes(dto.status(),
+                dto.valorPago(), dto.numeroParcela(),
+                dto.totalParcelas());
+        return new Lancamento(dados, detalhes);
+    }
 
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "descricao", source = "dto.descricao")
-    @Mapping(target = "dataVencimento", source = "dto.dataVencimento")
-    @Mapping(target = "dataPagamento", source = "dto.dataPagamento")
-    @Mapping(target = "valor", source = "dto.valor")
-    @Mapping(target = "observacao", source = "dto.observacao")
-    @Mapping(target = "tipo", source = "dto.tipo")
-    @Mapping(target = "categoria", source = "categoria")
-    @Mapping(target = "pessoa", source = "pessoa")
-    @Mapping(target = "status", ignore = true)
-    @Mapping(target = "valorPago", ignore = true)
-    @Mapping(target = "numeroParcela", ignore = true)
-    @Mapping(target = "totalParcelas", ignore = true)
-    Lancamento toDomainInternal(LancamentoUpdateDTO dto, Categoria categoria, Pessoa pessoa);
+    default Lancamento toDomainInternal(LancamentoUpdateDTO dto, Categoria categoria, Pessoa pessoa) {
+        if (dto == null) return null;
+        Lancamento.DadosBasicos dados = new Lancamento.DadosBasicos(null,
+                dto.descricao(), dto.dataVencimento(),
+                dto.dataPagamento(), dto.valor(),
+                dto.observacao(), dto.tipo(), categoria, pessoa);
+        return new Lancamento(dados, new Lancamento.Detalhes(null, null, null, null));
+    }
 
     @Mapping(target = "categoria", source = "categoria")
     @Mapping(target = "pessoa", source = "pessoa")

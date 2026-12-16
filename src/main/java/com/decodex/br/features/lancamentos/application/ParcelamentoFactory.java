@@ -28,26 +28,14 @@ public final class ParcelamentoFactory {
     }
 
     private static Lancamento criarLancamentoUnico(LancamentoCreateCommand dto, Categoria categoria, Pessoa pessoa) {
-        BigDecimal valorPago = (dto.valorPago() != null)
-                ? dto.valorPago()
-                : (dto.dataPagamento() != null ? dto.valor() : null);
+        BigDecimal valorPago = dto.valorPago();
+        if (valorPago == null && dto.dataPagamento() != null) {
+            valorPago = dto.valor();
+        }
 
         int numeroParcela = (dto.numeroParcela() != null) ? dto.numeroParcela() : 1;
 
-        return new Lancamento(
-                dto.descricao(),
-                dto.dataVencimento(),
-                dto.dataPagamento(),
-                dto.valor(),
-                dto.observacao(),
-                dto.tipo(),
-                categoria,
-                pessoa,
-                dto.status(),
-                valorPago,
-                numeroParcela,
-                1
-        );
+        return new Lancamento(new Lancamento.DadosBasicos(null, dto.descricao(), dto.dataVencimento(), dto.dataPagamento(), dto.valor(), dto.observacao(), dto.tipo(), categoria, pessoa), new Lancamento.Detalhes(dto.status(), valorPago, numeroParcela, 1));
     }
 
     private static List<Lancamento> criarLancamentosParcelados(
@@ -62,25 +50,12 @@ public final class ParcelamentoFactory {
         for (int i = 1; i <= total; i++) {
             BigDecimal valorDestaParcela = (i == 1) ? parcelaBase.add(diferencaCentavos) : parcelaBase;
             String descricaoParcela = String.format("%s (%d/%d)", dto.descricao(), i, total);
-            LocalDate vencimentoParcela = dto.dataVencimento().plusMonths(i - 1);
+            LocalDate vencimentoParcela = dto.dataVencimento().plusMonths((long) i - 1);
             LocalDate pagamentoParcela = (i == 1) ? dto.dataPagamento() : null;
             BigDecimal valorPago = (pagamentoParcela != null) ? valorDestaParcela : null;
             StatusLancamento statusParcela = (i == 1) ? dto.status() : StatusLancamento.PENDENTE;
 
-            Lancamento parcela = new Lancamento(
-                    descricaoParcela,
-                    vencimentoParcela,
-                    pagamentoParcela,
-                    valorDestaParcela,
-                    dto.observacao(),
-                    dto.tipo(),
-                    categoria,
-                    pessoa,
-                    statusParcela,
-                    valorPago,
-                    i,
-                    total
-            );
+            Lancamento parcela = new Lancamento(new Lancamento.DadosBasicos(null, descricaoParcela, vencimentoParcela, pagamentoParcela, valorDestaParcela, dto.observacao(), dto.tipo(), categoria, pessoa), new Lancamento.Detalhes(statusParcela, valorPago, i, total));
             parcelas.add(parcela);
         }
 

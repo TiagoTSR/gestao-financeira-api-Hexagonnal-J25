@@ -105,12 +105,7 @@ class LancamentoMapperTest {
     @DisplayName("Deve converter Lancamento (domínio) para LancamentoEntity com categoria e pessoa mapeados")
     void toEntity_ShouldMapAllFieldsIncludingNestedObjects() {
         UUID lancamentoId = UUID.randomUUID();
-        Lancamento domain = new Lancamento(
-            lancamentoId, "Salário mensal",
-            LocalDate.of(2025, 6, 1), LocalDate.of(2025, 5, 30),
-            new BigDecimal("5000.00"), "Depósito em conta",
-            TipoLancamento.RECEITA, categoriaDomain, pessoaDomain
-        );
+        Lancamento domain = new Lancamento(new Lancamento.DadosBasicos(lancamentoId, "Salário mensal", LocalDate.of(2025, 6, 1), LocalDate.of(2025, 5, 30), new BigDecimal("5000.00"), "Depósito em conta", TipoLancamento.RECEITA, categoriaDomain, pessoaDomain), null);
 
         LancamentoEntity entity = mapper.toEntity(domain);
 
@@ -176,12 +171,7 @@ class LancamentoMapperTest {
     @DisplayName("Deve preservar integridade bidirecional após conversão dupla")
     void shouldBeBidirectionalConsistent() {
         UUID lancamentoId = UUID.randomUUID();
-        Lancamento originalDomain = new Lancamento(
-            lancamentoId, "Freelance",
-            LocalDate.of(2025, 7, 15), null,
-            new BigDecimal("1200.00"), "Projeto concluído",
-            TipoLancamento.RECEITA, categoriaDomain, pessoaDomain
-        );
+        Lancamento originalDomain = new Lancamento(new Lancamento.DadosBasicos(lancamentoId, "Freelance", LocalDate.of(2025, 7, 15), null, new BigDecimal("1200.00"), "Projeto concluído", TipoLancamento.RECEITA, categoriaDomain, pessoaDomain), null);
 
         LancamentoEntity entity = mapper.toEntity(originalDomain);
         Lancamento convertedDomain = mapper.toDomain(entity);

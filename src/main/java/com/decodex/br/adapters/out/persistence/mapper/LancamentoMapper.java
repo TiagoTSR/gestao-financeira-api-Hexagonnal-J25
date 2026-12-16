@@ -14,7 +14,14 @@ import com.decodex.br.domain.model.Lancamento;
 )
 public interface LancamentoMapper {
 
-    Lancamento toDomain(LancamentoEntity entity);
+    default Lancamento toDomain(LancamentoEntity entity) {
+        if (entity == null) return null;
+        return new Lancamento(toDadosBasicos(entity), toDetalhes(entity));
+    }
+
+    Lancamento.DadosBasicos toDadosBasicos(LancamentoEntity entity);
+
+    Lancamento.Detalhes toDetalhes(LancamentoEntity entity);
 
     @org.mapstruct.Mapping(target = "tenantId", ignore = true)
     LancamentoEntity toEntity(Lancamento lancamento);

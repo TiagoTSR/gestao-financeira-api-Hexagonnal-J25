@@ -44,20 +44,11 @@ class DashboardServiceTest {
         Categoria catSalario = new Categoria(UUID.randomUUID(), "Salário");
         Pessoa pessoa = new Pessoa(UUID.randomUUID(), "Cliente Teste", new Endereco("Rua A", "1", null, "B", "00000", "C", "SP"), true);
 
-        Lancamento receita1 = new Lancamento(
-                UUID.randomUUID(), "Salário Mensal", LocalDate.of(2026, 10, 5), LocalDate.of(2026, 10, 5),
-                BigDecimal.valueOf(5000.00), null, TipoLancamento.RECEITA, catSalario, pessoa
-        );
+        Lancamento receita1 = new Lancamento(new Lancamento.DadosBasicos(UUID.randomUUID(), "Salário Mensal", LocalDate.of(2026, 10, 5), LocalDate.of(2026, 10, 5), BigDecimal.valueOf(5000.00), null, TipoLancamento.RECEITA, catSalario, pessoa), null);
 
-        Lancamento despesa1 = new Lancamento(
-                UUID.randomUUID(), "Mercado", LocalDate.of(2026, 10, 10), LocalDate.of(2026, 10, 10),
-                BigDecimal.valueOf(1200.00), null, TipoLancamento.DESPESA, catAlimentacao, pessoa
-        );
+        Lancamento despesa1 = new Lancamento(new Lancamento.DadosBasicos(UUID.randomUUID(), "Mercado", LocalDate.of(2026, 10, 10), LocalDate.of(2026, 10, 10), BigDecimal.valueOf(1200.00), null, TipoLancamento.DESPESA, catAlimentacao, pessoa), null);
 
-        Lancamento despesaPendente = new Lancamento(
-                UUID.randomUUID(), "Restaurante", LocalDate.of(2026, 10, 25), null,
-                BigDecimal.valueOf(300.00), null, TipoLancamento.DESPESA, catAlimentacao, pessoa
-        );
+        Lancamento despesaPendente = new Lancamento(new Lancamento.DadosBasicos(UUID.randomUUID(), "Restaurante", LocalDate.of(2026, 10, 25), null, BigDecimal.valueOf(300.00), null, TipoLancamento.DESPESA, catAlimentacao, pessoa), null);
 
         when(lancamentoRepositoryPort.findAll()).thenReturn(List.of(receita1, despesa1, despesaPendente));
 
@@ -81,21 +72,12 @@ class DashboardServiceTest {
         Categoria cat = new Categoria(UUID.randomUUID(), "Lazer");
         Pessoa pessoa = new Pessoa(UUID.randomUUID(), "Cliente", new Endereco("Rua", "1", null, "B", "00000", "C", "SP"), true);
 
-        Lancamento despesaAtiva = new Lancamento(
-                UUID.randomUUID(), "Cinema", LocalDate.now().plusDays(5), null,
-                BigDecimal.valueOf(100.00), null, TipoLancamento.DESPESA, cat, pessoa
-        );
+        Lancamento despesaAtiva = new Lancamento(new Lancamento.DadosBasicos(UUID.randomUUID(), "Cinema", LocalDate.now().plusDays(5), null, BigDecimal.valueOf(100.00), null, TipoLancamento.DESPESA, cat, pessoa), null);
 
-        Lancamento despesaCancelada = new Lancamento(
-                UUID.randomUUID(), "Viagem Cancelada", LocalDate.now().minusDays(10), null,
-                BigDecimal.valueOf(5000.00), null, TipoLancamento.DESPESA, cat, pessoa
-        );
+        Lancamento despesaCancelada = new Lancamento(new Lancamento.DadosBasicos(UUID.randomUUID(), "Viagem Cancelada", LocalDate.now().minusDays(10), null, BigDecimal.valueOf(5000.00), null, TipoLancamento.DESPESA, cat, pessoa), null);
         despesaCancelada.cancelar();
 
-        Lancamento receitaCancelada = new Lancamento(
-                UUID.randomUUID(), "Bônus Cancelado", LocalDate.now().minusDays(5), null,
-                BigDecimal.valueOf(10000.00), null, TipoLancamento.RECEITA, cat, pessoa
-        );
+        Lancamento receitaCancelada = new Lancamento(new Lancamento.DadosBasicos(UUID.randomUUID(), "Bônus Cancelado", LocalDate.now().minusDays(5), null, BigDecimal.valueOf(10000.00), null, TipoLancamento.RECEITA, cat, pessoa), null);
         receitaCancelada.cancelar();
 
         when(lancamentoRepositoryPort.findAll()).thenReturn(List.of(despesaAtiva, despesaCancelada, receitaCancelada));

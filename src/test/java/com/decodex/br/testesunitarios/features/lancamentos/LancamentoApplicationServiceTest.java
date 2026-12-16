@@ -73,8 +73,7 @@ class LancamentoApplicationServiceTest {
         categoria = new Categoria(categoriaId, "Lazer");
         Endereco endereco = new Endereco("Rua A", "10", null, "Centro", "00000-000", "São Paulo", "SP");
         pessoa = new Pessoa(pessoaId, "Ana", endereco, true);
-        lancamento = new Lancamento(lancamentoId, "Cinema", LocalDate.of(2025, 6, 10), null,
-                new BigDecimal("50.00"), null, TipoLancamento.DESPESA, categoria, pessoa);
+        lancamento = new Lancamento(new Lancamento.DadosBasicos(lancamentoId, "Cinema", LocalDate.of(2025, 6, 10), null, new BigDecimal("50.00"), null, TipoLancamento.DESPESA, categoria, pessoa), null);
     }
 
     @Test
@@ -132,20 +131,9 @@ class LancamentoApplicationServiceTest {
     @Test
     @DisplayName("Deve atualizar lançamento existente")
     void update_ShouldUpdateFieldsAndSave() {
-        Lancamento existing = new Lancamento(
-            lancamentoId, "Cinema", LocalDate.of(2025, 6, 10), null,
-            new BigDecimal("50.00"), null, TipoLancamento.DESPESA, categoria, pessoa
-        );
-        Lancamento updatedDetails = new Lancamento(
-            null, "Cinema IMAX", LocalDate.of(2025, 6, 15),
-            LocalDate.of(2025, 6, 14), new BigDecimal("75.00"), "Ingresso VIP",
-            TipoLancamento.DESPESA, categoria, pessoa
-        );
-        Lancamento expectedUpdated = new Lancamento(
-            lancamentoId, "Cinema IMAX", LocalDate.of(2025, 6, 15),
-            LocalDate.of(2025, 6, 14), new BigDecimal("75.00"), "Ingresso VIP",
-            TipoLancamento.DESPESA, categoria, pessoa
-        );
+        Lancamento existing = new Lancamento(new Lancamento.DadosBasicos(lancamentoId, "Cinema", LocalDate.of(2025, 6, 10), null, new BigDecimal("50.00"), null, TipoLancamento.DESPESA, categoria, pessoa), null);
+        Lancamento updatedDetails = new Lancamento(new Lancamento.DadosBasicos(null, "Cinema IMAX", LocalDate.of(2025, 6, 15), LocalDate.of(2025, 6, 14), new BigDecimal("75.00"), "Ingresso VIP", TipoLancamento.DESPESA, categoria, pessoa), null);
+        Lancamento expectedUpdated = new Lancamento(new Lancamento.DadosBasicos(lancamentoId, "Cinema IMAX", LocalDate.of(2025, 6, 15), LocalDate.of(2025, 6, 14), new BigDecimal("75.00"), "Ingresso VIP", TipoLancamento.DESPESA, categoria, pessoa), null);
 
         when(repository.findById(lancamentoId)).thenReturn(Optional.of(existing));
         when(repository.save(any(Lancamento.class))).thenReturn(expectedUpdated);
