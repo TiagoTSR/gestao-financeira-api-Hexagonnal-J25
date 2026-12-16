@@ -15,6 +15,14 @@ public class GestaoFinanceiraApiHexagonalJ25Application {
 
 	public static void main(String[] args) {
 
+		carregarDotenv();
+		configurarBanco();
+		configurarRabbitMq();
+
+		SpringApplication.run(GestaoFinanceiraApiHexagonalJ25Application.class, args);
+	}
+
+	private static void carregarDotenv() {
 		Dotenv dotenv;
 		if (new File(".env").exists()) {
 			dotenv = Dotenv.configure().load();
@@ -25,6 +33,10 @@ public class GestaoFinanceiraApiHexagonalJ25Application {
 		}
 
 		dotenv.entries().forEach(entry -> System.setProperty(entry.getKey(), entry.getValue()));
+
+	}
+
+	private static void configurarBanco() {
 
 		// Suporte automático para Railway (quando DATABASE_URL é injetada)
 		String databaseUrl = System.getenv("DATABASE_URL");
@@ -45,6 +57,10 @@ public class GestaoFinanceiraApiHexagonalJ25Application {
 			System.setProperty("DB_PASSWORD1", pgPassword);
 		}
 
+	}
+
+	private static void configurarRabbitMq() {
+
 		// Proteção contra loop de conexão do RabbitMQ quando não houver host na nuvem
 		String rabbitHost = System.getenv("RABBITMQ_HOST");
 		if (rabbitHost == null || rabbitHost.isBlank()) {
@@ -60,7 +76,6 @@ public class GestaoFinanceiraApiHexagonalJ25Application {
 			}
 		}
 
-		SpringApplication.run(GestaoFinanceiraApiHexagonalJ25Application.class, args);
 	}
 
 }

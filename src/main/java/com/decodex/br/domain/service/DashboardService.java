@@ -32,9 +32,9 @@ public class DashboardService implements DashboardInputPort {
 
     @Override
     public DashboardResumo obterDashboard(LocalDate mesReferencia) {
-        LocalDate dataRef = mesReferencia != null ? mesReferencia : LocalDate.now();
+        LocalDate dataRef = mesReferencia != null ? mesReferencia : LocalDate.now(java.time.ZoneId.systemDefault());
         YearMonth anoMesRef = YearMonth.from(dataRef);
-        LocalDate hoje = LocalDate.now();
+        LocalDate hoje = LocalDate.now(java.time.ZoneId.systemDefault());
 
         List<Lancamento> todos = lancamentoRepositoryPort.findAll();
         List<Lancamento> todosAtivos = todos.stream()
@@ -93,41 +93,10 @@ public class DashboardService implements DashboardInputPort {
                 .filter(l -> l.getTipo() != null && l.getTipo().isDespesa())
                 .toList();
 
-        Map<String, BigDecimal> totalPorCat = despesasMes.stream()
-                .collect(Collectors.groupingBy(
-                        l -> l.getCategoria() != null && l.getCategoria().getNome() != null ? l.getCategoria().getNome() : "Outros",
-                        Collectors.reducing(BigDecimal.ZERO, Lancamento::getValor, BigDecimal::add)
-                ));
-
-        List<CategoriaEstatistica> categorias = new ArrayList<>();
-        for (Map.Entry<String, BigDecimal> entry : totalPorCat.entrySet()) {
-            BigDecimal valorCat = entry.getValue();
-            BigDecimal percentual = BigDecimal.ZERO;
-            if (totalDespesas.compareTo(BigDecimal.ZERO) > 0) {
-                percentual = valorCat.multiply(BigDecimal.valueOf(100))
-                        .divide(totalDespesas, 2, RoundingMode.HALF_UP);
-            }
-            categorias.add(new CategoriaEstatistica(entry.getKey(), valorCat, percentual));
-        }
-        categorias.sort((a, b) -> b.total().compareTo(a.total()));
+        List<CategoriaEstatistica> categorias = calcularCategorias(despesasMes, totalDespesas);
 
         // 6. Fluxo Mensal (últimos 6 meses)
-        List<MesFluxo> fluxo = new ArrayList<>();
-        for (int i = 5; i >= 0; i--) {
-            YearMonth ym = anoMesRef.minusMonths(i);
-            BigDecimal rec = todosAtivos.stream()
-                    .filter(l -> l.getDataVencimento() != null && YearMonth.from(l.getDataVencimento()).equals(ym) && l.getTipo() != null && l.getTipo().isReceita())
-                    .map(Lancamento::getValor)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-            BigDecimal desp = todosAtivos.stream()
-                    .filter(l -> l.getDataVencimento() != null && YearMonth.from(l.getDataVencimento()).equals(ym) && l.getTipo() != null && l.getTipo().isDespesa())
-                    .map(Lancamento::getValor)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-            String mesNome = ym.getMonth().getDisplayName(TextStyle.SHORT, Locale.forLanguageTag("pt-BR"));
-            fluxo.add(new MesFluxo(ym.toString(), mesNome, rec, desp, rec.subtract(desp)));
-        }
+        List<MesFluxo> fluxo = calcularFluxo(todosAtivos, anoMesRef);
 
         // 7. Últimos 5 lançamentos (somente ativos)
         List<Lancamento> ultimos = todosAtivos.stream()
@@ -147,5 +116,47 @@ public class DashboardService implements DashboardInputPort {
                 fluxo,
                 ultimos
         );
+    }
+    private List<CategoriaEstatistica> calcularCategorias(List<Lancamento> despesasMes, BigDecimal totalDespesas) {
+        Map<String, BigDecimal> totalPorCat = despesasMes.stream()
+                .collect(Collectors.groupingBy(
+                        l -> l.getCategoria() != null && l.getCategoria().getNome() != null ? l.getCategoria().getNome() : "Outros",
+                        Collectors.reducing(BigDecimal.ZERO, Lancamento::getValor, BigDecimal::add)
+                ));
+
+        List<CategoriaEstatistica> categorias = new ArrayList<>();
+        for (Map.Entry<String, BigDecimal> entry : totalPorCat.entrySet()) {
+            BigDecimal valorCat = entry.getValue();
+            BigDecimal percentual = BigDecimal.ZERO;
+            if (totalDespesas.compareTo(BigDecimal.ZERO) > 0) {
+                percentual = valorCat.multiply(BigDecimal.valueOf(100))
+                        .divide(totalDespesas, 2, RoundingMode.HALF_UP);
+            }
+            categorias.add(new CategoriaEstatistica(entry.getKey(), valorCat, percentual));
+        }
+        categorias.sort((a, b) -> b.total().compareTo(a.total()));
+
+        return categorias;
+    }
+
+    private List<MesFluxo> calcularFluxo(List<Lancamento> todosAtivos, YearMonth anoMesRef) {
+        List<MesFluxo> fluxo = new ArrayList<>();
+        for (int i = 5; i >= 0; i--) {
+            YearMonth ym = anoMesRef.minusMonths(i);
+            BigDecimal rec = todosAtivos.stream()
+                    .filter(l -> l.getDataVencimento() != null && YearMonth.from(l.getDataVencimento()).equals(ym) && l.getTipo() != null && l.getTipo().isReceita())
+                    .map(Lancamento::getValor)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            BigDecimal desp = todosAtivos.stream()
+                    .filter(l -> l.getDataVencimento() != null && YearMonth.from(l.getDataVencimento()).equals(ym) && l.getTipo() != null && l.getTipo().isDespesa())
+                    .map(Lancamento::getValor)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            String mesNome = ym.getMonth().getDisplayName(TextStyle.SHORT, Locale.forLanguageTag("pt-BR"));
+            fluxo.add(new MesFluxo(ym.toString(), mesNome, rec, desp, rec.subtract(desp)));
+        }
+
+        return fluxo;
     }
 }

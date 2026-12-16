@@ -26,9 +26,11 @@ import com.decodex.br.features.lancamentos.application.port.out.LancamentoStore;
 
 @Component
 public class LancamentoRepositoryAdapter implements LancamentoRepositoryPort, LancamentoStore {
+    private static final String DATA_VENCIMENTO = "dataVencimento";
+
 
     private static final Set<String> CAMPOS_ORDENAVEIS = Set.of(
-            "id", "descricao", "dataVencimento", "dataPagamento", "valor", "tipo"
+            "id", "descricao", DATA_VENCIMENTO, "dataPagamento", "valor", "tipo"
     );
 
     private final LancamentoRepository repository;
@@ -61,6 +63,10 @@ public class LancamentoRepositoryAdapter implements LancamentoRepositoryPort, La
     @Transactional(readOnly = true)
     public PageResult<Lancamento> findAll(LancamentoFilter filter, PageRequest request) {
 
+        return consultarPagina(filter, request);
+    }
+
+    private PageResult<Lancamento> consultarPagina(LancamentoFilter filter, PageRequest request) {
         Pageable pageable = org.springframework.data.domain.PageRequest.of(
                 request.page(),
                 request.size(),
@@ -103,7 +109,7 @@ public class LancamentoRepositoryAdapter implements LancamentoRepositoryPort, La
             legacyFilter.setCategoriaId(filter.categoriaId());
             legacyFilter.setPessoaId(filter.pessoaId());
         }
-        return findAll(legacyFilter, request);
+        return consultarPagina(legacyFilter, request);
     }
 
     @Override
@@ -123,6 +129,10 @@ public class LancamentoRepositoryAdapter implements LancamentoRepositoryPort, La
     @Override
     @Transactional(readOnly = true)
     public List<com.decodex.br.application.dto.lancamento.LancamentoHistoricoDTO> findHistorico(java.util.UUID id) {
+        return consultarHistorico(id);
+    }
+
+    private List<com.decodex.br.application.dto.lancamento.LancamentoHistoricoDTO> consultarHistorico(java.util.UUID id) {
         org.springframework.data.history.Revisions<Long, LancamentoEntity> revisions = repository.findRevisions(id);
         if (revisions.isEmpty()) {
             return List.of();
@@ -171,7 +181,7 @@ public class LancamentoRepositoryAdapter implements LancamentoRepositoryPort, La
     @Override
     @Transactional(readOnly = true)
     public List<LancamentoHistoryItem> findHistory(java.util.UUID id) {
-        return findHistorico(id).stream()
+        return consultarHistorico(id).stream()
                 .map(item -> new LancamentoHistoryItem(
                         item.revisao(),
                         item.dataRevisao(),
@@ -192,11 +202,11 @@ public class LancamentoRepositoryAdapter implements LancamentoRepositoryPort, La
 
     private Sort resolverSort(PageRequest pageRequest) {
         if (pageRequest == null) {
-            return Sort.by(Sort.Direction.ASC, "dataVencimento");
+            return Sort.by(Sort.Direction.ASC, DATA_VENCIMENTO);
         }
         String campo = pageRequest.getSortProperty().orElse(null);
         if (campo == null || !CAMPOS_ORDENAVEIS.contains(campo)) {
-            return Sort.by(Sort.Direction.ASC, "dataVencimento");
+            return Sort.by(Sort.Direction.ASC, DATA_VENCIMENTO);
         }
         Sort.Direction direcao = pageRequest.isDesc() ? Sort.Direction.DESC : Sort.Direction.ASC;
         return Sort.by(direcao, campo);

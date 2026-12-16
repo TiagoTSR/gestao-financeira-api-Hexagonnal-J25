@@ -17,6 +17,10 @@ import java.util.UUID;
 
 @Service
 public class TokenService {
+    private static final String TENANT_ID_CLAIM = "tenant_id";
+
+    private static final String ISSUER = "gestao-financeira-api";
+
 
     @Value("${api.security.token.secret}")
     private String secret;
@@ -39,9 +43,9 @@ public class TokenService {
                 tenant = TenantContext.DEFAULT_TENANT_ID;
             }
             return JWT.create()
-                    .withIssuer("gestao-financeira-api")
+                    .withIssuer(ISSUER)
                     .withSubject(userDetails.getUsername())
-                    .withClaim("tenant_id", tenant.toString())
+                    .withClaim(TENANT_ID_CLAIM, tenant.toString())
                     .withExpiresAt(genExpirationDate())
                     .sign(algorithm);
         } catch (JWTCreationException exception) {
@@ -57,11 +61,11 @@ public class TokenService {
         try {
             Algorithm algorithm = Algorithm.HMAC256(secret);
             return JWT.require(algorithm)
-                    .withIssuer("gestao-financeira-api")
+                    .withIssuer(ISSUER)
                     .build()
                     .verify(token)
                     .getSubject();
-        } catch (JWTVerificationException exception) {
+        } catch (JWTVerificationException _) {
             return null;
         }
     }
@@ -73,16 +77,16 @@ public class TokenService {
         try {
             Algorithm algorithm = Algorithm.HMAC256(secret);
             DecodedJWT decoded = JWT.require(algorithm)
-                    .withIssuer("gestao-financeira-api")
+                    .withIssuer(ISSUER)
                     .build()
                     .verify(token);
 
             String username = decoded.getSubject();
-            String tenantStr = decoded.getClaim("tenant_id").asString();
+            String tenantStr = decoded.getClaim(TENANT_ID_CLAIM).asString();
             UUID tenantId = tenantStr != null ? UUID.fromString(tenantStr) : TenantContext.DEFAULT_TENANT_ID;
 
             return new TokenPayload(username, tenantId);
-        } catch (Exception exception) {
+        } catch (Exception _) {
             return null;
         }
     }
@@ -93,9 +97,9 @@ public class TokenService {
         }
         try {
             DecodedJWT decoded = JWT.decode(token);
-            String tenantStr = decoded.getClaim("tenant_id").asString();
+            String tenantStr = decoded.getClaim(TENANT_ID_CLAIM).asString();
             return tenantStr != null ? UUID.fromString(tenantStr) : TenantContext.DEFAULT_TENANT_ID;
-        } catch (Exception exception) {
+        } catch (Exception _) {
             return TenantContext.DEFAULT_TENANT_ID;
         }
     }

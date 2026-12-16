@@ -5,22 +5,22 @@ import java.util.UUID;
 
 public class Tenant {
 
-    private UUID id;
-    private String nome;
-    private String cnpj;
-    private Boolean ativo;
-    private LocalDateTime dataCriacao;
+    private final UUID id;
+    private final String nome;
+    private final String cnpj;
+    private final Boolean ativo;
+    private final LocalDateTime dataCriacao;
 
     public Tenant(UUID id, String nome, String cnpj, Boolean ativo, LocalDateTime dataCriacao) {
         this.id = id;
         this.nome = nome;
         this.cnpj = cnpj;
-        this.ativo = ativo != null ? ativo : true;
-        this.dataCriacao = dataCriacao != null ? dataCriacao : LocalDateTime.now();
+        this.ativo = ativo == null || ativo;
+        this.dataCriacao = dataCriacao != null ? dataCriacao : LocalDateTime.now(java.time.ZoneId.systemDefault());
     }
 
     public Tenant(String nome, String cnpj) {
-        this(null, nome, cnpj, true, LocalDateTime.now());
+        this(null, nome, cnpj, true, LocalDateTime.now(java.time.ZoneId.systemDefault()));
     }
 
     public UUID getId() {

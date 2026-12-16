@@ -48,8 +48,8 @@ public class PessoaController implements PessoaControllerDoc {
             @RequestParam(name = "direction", required = false) String direction,
             @RequestParam(name = "direcao", required = false) String direcao) {
 
-        int resolvedPage = page != null ? page : (pagina != null ? pagina : 0);
-        int resolvedSize = size != null ? size : (tamanho != null ? tamanho : 10);
+        int resolvedPage = page != null ? page : java.util.Objects.requireNonNullElse(pagina, 0);
+        int resolvedSize = size != null ? size : java.util.Objects.requireNonNullElse(tamanho, 10);
         String resolvedSort = sort != null ? sort : ordenarPor;
         String resolvedDir = direction != null ? direction : direcao;
 

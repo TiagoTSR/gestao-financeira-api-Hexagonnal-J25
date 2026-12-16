@@ -28,53 +28,72 @@ public final class PessoaSpecification {
 
             List<Predicate> predicates = new ArrayList<>();
 
-            if (filter.getNome() != null && !filter.getNome().isBlank()) {
-                predicates.add(cb.like(
-                    cb.lower(root.get("nome")),
-                    "%" + escaparLike(filter.getNome().trim().toLowerCase()) + "%",
-                    '\\'
-                ));
-            }
-
-            if (filter.getAtivo() != null) {
-                predicates.add(cb.equal(root.get("ativo"), filter.getAtivo()));
-            }
-
-            Path<Object> enderecoPath = root.get("endereco");
-
-            if (filter.getCidade() != null && !filter.getCidade().isBlank()) {
-                predicates.add(cb.like(
-                    cb.lower(enderecoPath.get("cidade")),
-                    "%" + escaparLike(filter.getCidade().trim().toLowerCase()) + "%",
-                    '\\'
-                ));
-            }
-
-            if (filter.getEstado() != null && !filter.getEstado().isBlank()) {
-                predicates.add(cb.like(
-                    cb.lower(enderecoPath.get("estado")),
-                    "%" + escaparLike(filter.getEstado().trim().toLowerCase()) + "%",
-                    '\\'
-                ));
-            }
-
-            if (filter.getBairro() != null && !filter.getBairro().isBlank()) {
-                predicates.add(cb.like(
-                    cb.lower(enderecoPath.get("bairro")),
-                    "%" + escaparLike(filter.getBairro().trim().toLowerCase()) + "%",
-                    '\\'
-                ));
-            }
-
-            if (filter.getCep() != null && !filter.getCep().isBlank()) {
-                predicates.add(cb.equal(
-                    enderecoPath.get("cep"),
-                    filter.getCep()
-                ));
-            }
+            adicionarFiltrosBasicos(filter, root, cb, predicates);
+            adicionarFiltrosComplementares(filter, root, cb, predicates);
+            adicionarFiltrosRelacionados(filter, root, cb, predicates);
 
             return cb.and(predicates.toArray(new Predicate[0]));
         };
+    }
+
+    private static void adicionarFiltrosBasicos(PessoaFilter filter,
+            jakarta.persistence.criteria.Root<PessoaEntity> root, jakarta.persistence.criteria.CriteriaBuilder cb,
+            List<Predicate> predicates) {
+        if (filter.getNome() != null && !filter.getNome().isBlank()) {
+            predicates.add(cb.like(
+                cb.lower(root.get("nome")),
+                "%" + escaparLike(filter.getNome().trim().toLowerCase()) + "%",
+                '\\'
+            ));
+        }
+
+        if (filter.getAtivo() != null) {
+            predicates.add(cb.equal(root.get("ativo"), filter.getAtivo()));
+        }
+
+    }
+
+    private static void adicionarFiltrosComplementares(PessoaFilter filter,
+            jakarta.persistence.criteria.Root<PessoaEntity> root, jakarta.persistence.criteria.CriteriaBuilder cb,
+            List<Predicate> predicates) {
+        Path<Object> enderecoPath = root.get("endereco");
+        if (filter.getCidade() != null && !filter.getCidade().isBlank()) {
+            predicates.add(cb.like(
+                cb.lower(enderecoPath.get("cidade")),
+                "%" + escaparLike(filter.getCidade().trim().toLowerCase()) + "%",
+                '\\'
+            ));
+        }
+
+        if (filter.getEstado() != null && !filter.getEstado().isBlank()) {
+            predicates.add(cb.like(
+                cb.lower(enderecoPath.get("estado")),
+                "%" + escaparLike(filter.getEstado().trim().toLowerCase()) + "%",
+                '\\'
+            ));
+        }
+
+    }
+
+    private static void adicionarFiltrosRelacionados(PessoaFilter filter,
+            jakarta.persistence.criteria.Root<PessoaEntity> root, jakarta.persistence.criteria.CriteriaBuilder cb,
+            List<Predicate> predicates) {
+        Path<Object> enderecoPath = root.get("endereco");
+        if (filter.getBairro() != null && !filter.getBairro().isBlank()) {
+            predicates.add(cb.like(
+                cb.lower(enderecoPath.get("bairro")),
+                "%" + escaparLike(filter.getBairro().trim().toLowerCase()) + "%",
+                '\\'
+            ));
+        }
+
+        if (filter.getCep() != null && !filter.getCep().isBlank()) {
+            predicates.add(cb.equal(
+                enderecoPath.get("cep"),
+                filter.getCep()
+            ));
+        }
+
     }
 
     public static String escaparLike(String valor) {

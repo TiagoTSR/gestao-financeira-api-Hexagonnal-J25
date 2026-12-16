@@ -10,7 +10,7 @@ import static com.decodex.br.domain.validations.PessoaValidation.validarNome;
 
 public class Pessoa {
 
-	private UUID id;
+	private final UUID id;
 
 	private String nome;
 

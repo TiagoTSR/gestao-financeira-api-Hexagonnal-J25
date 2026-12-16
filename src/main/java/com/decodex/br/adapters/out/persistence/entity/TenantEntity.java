@@ -27,7 +27,7 @@ public class TenantEntity {
     private Boolean ativo = true;
 
     @Column(name = "data_criacao", nullable = false)
-    private LocalDateTime dataCriacao = LocalDateTime.now();
+    private LocalDateTime dataCriacao = LocalDateTime.now(java.time.ZoneId.systemDefault());
 
     public UUID getId() {
         return id;

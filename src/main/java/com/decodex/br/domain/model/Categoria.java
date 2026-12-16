@@ -7,7 +7,7 @@ import static com.decodex.br.domain.validations.CategoriaValidation.validarNome;
 
 public class Categoria {
 
-	private UUID id;
+	private final UUID id;
 	private String nome;
 
 	@Default

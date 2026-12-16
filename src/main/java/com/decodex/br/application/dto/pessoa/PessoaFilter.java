@@ -10,9 +10,6 @@ public class PessoaFilter {
     private String estado;
     private String bairro;
     private String cep;
-    
-	public PessoaFilter() {
-	}
 
 	public String getNome() {
 		return nome;

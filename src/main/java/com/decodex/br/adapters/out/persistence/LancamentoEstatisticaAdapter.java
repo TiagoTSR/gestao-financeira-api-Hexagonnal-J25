@@ -24,6 +24,7 @@ import java.util.List;
 @Repository
 @Transactional(readOnly = true)
 public class LancamentoEstatisticaAdapter implements LancamentoEstatisticaPort {
+    private static final String DATA_VENCIMENTO = "dataVencimento";
 
     private final EntityManager manager;
     private final LancamentoMapper lancamentoMapper;
@@ -73,7 +74,7 @@ public class LancamentoEstatisticaAdapter implements LancamentoEstatisticaPort {
 
         query.select(root)
                 .where(criarRestricoesPorData(root, cb, inicio, fim))
-                .orderBy(cb.asc(root.get("dataVencimento")));
+                .orderBy(cb.asc(root.get(DATA_VENCIMENTO)));
 
         return manager.createQuery(query)
                 .getResultList()
@@ -96,8 +97,8 @@ public class LancamentoEstatisticaAdapter implements LancamentoEstatisticaPort {
     private Predicate[] criarRestricoesPorData(Root<LancamentoEntity> root,
             CriteriaBuilder cb, LocalDate inicio, LocalDate fim) {
         return new Predicate[] {
-                cb.greaterThanOrEqualTo(root.get("dataVencimento"), inicio),
-                cb.lessThanOrEqualTo(root.get("dataVencimento"), fim)
+                cb.greaterThanOrEqualTo(root.get(DATA_VENCIMENTO), inicio),
+                cb.lessThanOrEqualTo(root.get(DATA_VENCIMENTO), fim)
         };
     }
 }

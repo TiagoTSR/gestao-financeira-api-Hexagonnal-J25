@@ -6,6 +6,8 @@ import org.apache.poi.xssf.usermodel.XSSFFont;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 public final class ExcelStyleFactory {
+    private static final String FONTE_PADRAO = "Segoe UI";
+
 
     private ExcelStyleFactory() {
     }
@@ -17,15 +19,15 @@ public final class ExcelStyleFactory {
         ExcelStyles e = new ExcelStyles();
 
         // Fontes
-        XSSFFont fonteTitulo = criarFonte(workbook, "Segoe UI", (short) 13, true, new byte[]{(byte) 255, (byte) 255, (byte) 255}, false);
-        XSSFFont fonteSubtitulo = criarFonte(workbook, "Segoe UI", (short) 9, false, new byte[]{(byte) 100, (byte) 116, (byte) 139}, true);
-        XSSFFont fonteHeader = criarFonte(workbook, "Segoe UI", (short) 10, true, new byte[]{(byte) 255, (byte) 255, (byte) 255}, false);
-        XSSFFont fontePadrao = criarFonte(workbook, "Segoe UI", (short) 9, false, null, false);
-        XSSFFont fonteNegrito = criarFonte(workbook, "Segoe UI", (short) 9, true, null, false);
-        XSSFFont fonteReceita = criarFonte(workbook, "Segoe UI", (short) 9, true, new byte[]{(byte) 22, (byte) 163, (byte) 74}, false);
-        XSSFFont fonteDespesa = criarFonte(workbook, "Segoe UI", (short) 9, true, new byte[]{(byte) 220, (byte) 38, (byte) 38}, false);
-        XSSFFont fonteKpiHeader = criarFonte(workbook, "Segoe UI", (short) 8, true, null, false);
-        XSSFFont fonteKpiValor = criarFonte(workbook, "Segoe UI", (short) 12, true, null, false);
+        XSSFFont fonteTitulo = criarFonte(workbook, FONTE_PADRAO, (short) 13, true, new byte[]{(byte) 255, (byte) 255, (byte) 255}, false);
+        XSSFFont fonteSubtitulo = criarFonte(workbook, FONTE_PADRAO, (short) 9, false, new byte[]{(byte) 100, (byte) 116, (byte) 139}, true);
+        XSSFFont fonteHeader = criarFonte(workbook, FONTE_PADRAO, (short) 10, true, new byte[]{(byte) 255, (byte) 255, (byte) 255}, false);
+        XSSFFont fontePadrao = criarFonte(workbook, FONTE_PADRAO, (short) 9, false, null, false);
+        XSSFFont fonteNegrito = criarFonte(workbook, FONTE_PADRAO, (short) 9, true, null, false);
+        XSSFFont fonteReceita = criarFonte(workbook, FONTE_PADRAO, (short) 9, true, new byte[]{(byte) 22, (byte) 163, (byte) 74}, false);
+        XSSFFont fonteDespesa = criarFonte(workbook, FONTE_PADRAO, (short) 9, true, new byte[]{(byte) 220, (byte) 38, (byte) 38}, false);
+        XSSFFont fonteKpiHeader = criarFonte(workbook, FONTE_PADRAO, (short) 8, true, null, false);
+        XSSFFont fonteKpiValor = criarFonte(workbook, FONTE_PADRAO, (short) 12, true, null, false);
 
         // Cores
         XSSFColor corNavy = new XSSFColor(new byte[]{(byte) 30, (byte) 41, (byte) 59}, null);

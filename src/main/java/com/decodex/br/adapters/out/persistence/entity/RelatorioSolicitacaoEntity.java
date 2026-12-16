@@ -53,7 +53,7 @@ public class RelatorioSolicitacaoEntity {
     private String mensagemErro;
 
     @Column(name = "data_solicitacao", nullable = false)
-    private LocalDateTime dataSolicitacao = LocalDateTime.now();
+    private LocalDateTime dataSolicitacao = LocalDateTime.now(java.time.ZoneId.systemDefault());
 
     @Column(name = "data_conclusao")
     private LocalDateTime dataConclusao;

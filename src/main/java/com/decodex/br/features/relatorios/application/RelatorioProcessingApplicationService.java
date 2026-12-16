@@ -65,7 +65,7 @@ public class RelatorioProcessingApplicationService implements ProcessarRelatorio
                     contentType,
                     null,
                     solicitacao.dataSolicitacao(),
-                    LocalDateTime.now()));
+                    LocalDateTime.now(java.time.ZoneId.systemDefault())));
 
             log.info("Relatório gerado com sucesso para protocolo: {}. Tamanho: {} bytes",
                     command.protocolo(), conteudo.length);
@@ -95,7 +95,7 @@ public class RelatorioProcessingApplicationService implements ProcessarRelatorio
                                     ? exception.getMessage()
                                     : "Erro inesperado na geração",
                             solicitacao.dataSolicitacao(),
-                            LocalDateTime.now())));
+                            LocalDateTime.now(java.time.ZoneId.systemDefault()))));
         } catch (RuntimeException persistenceException) {
             log.error("Falha ao registrar status de ERRO para protocolo {}: {}",
                     command.protocolo(), persistenceException.getMessage(), persistenceException);

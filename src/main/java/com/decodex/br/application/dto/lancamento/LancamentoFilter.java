@@ -22,9 +22,6 @@ public class LancamentoFilter {
     private String nomePessoa;
     private UUID categoriaId;
     private UUID pessoaId;
-    
-    public LancamentoFilter() {
-    }
 
 	public String getDescricao() {
 		return descricao;
@@ -50,10 +47,6 @@ public class LancamentoFilter {
 		this.dataVencimentoDe = dataVencimentoDe;
 	}
 
-	public void setData_vencimento_de(LocalDate dataVencimentoDe) {
-		this.dataVencimentoDe = dataVencimentoDe;
-	}
-
 	public LocalDate getDataVencimentoAte() {
 		return dataVencimentoAte;
 	}
@@ -62,19 +55,11 @@ public class LancamentoFilter {
 		this.dataVencimentoAte = dataVencimentoAte;
 	}
 
-	public void setData_vencimento_ate(LocalDate dataVencimentoAte) {
-		this.dataVencimentoAte = dataVencimentoAte;
-	}
-
 	public LocalDate getDataPagamento() {
 		return dataPagamento;
 	}
 
 	public void setDataPagamento(LocalDate dataPagamento) {
-		this.dataPagamento = dataPagamento;
-	}
-
-	public void setData_pagamento(LocalDate dataPagamento) {
 		this.dataPagamento = dataPagamento;
 	}
 
@@ -126,19 +111,11 @@ public class LancamentoFilter {
 		this.categoriaId = categoriaId;
 	}
 
-	public void setCategoria_id(UUID categoriaId) {
-		this.categoriaId = categoriaId;
-	}
-
 	public UUID getPessoaId() {
 		return pessoaId;
 	}
 
 	public void setPessoaId(UUID pessoaId) {
-		this.pessoaId = pessoaId;
-	}
-
-	public void setPessoa_id(UUID pessoaId) {
 		this.pessoaId = pessoaId;
 	}
 

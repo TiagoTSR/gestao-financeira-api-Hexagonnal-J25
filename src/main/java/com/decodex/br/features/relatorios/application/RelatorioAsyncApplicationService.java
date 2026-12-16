@@ -31,7 +31,7 @@ public class RelatorioAsyncApplicationService implements RelatorioAsyncUseCase {
 
     @Override
     public RelatorioRequestResult solicitar(SolicitarRelatorioCommand command) {
-        LocalDate hoje = LocalDate.now();
+        LocalDate hoje = LocalDate.now(java.time.ZoneId.systemDefault());
         LocalDate inicio = command.inicio() != null ? command.inicio() : hoje.withDayOfMonth(1);
         LocalDate fim = command.fim() != null ? command.fim() : hoje;
 
@@ -56,7 +56,7 @@ public class RelatorioAsyncApplicationService implements RelatorioAsyncUseCase {
                 null,
                 null,
                 null,
-                LocalDateTime.now(),
+                LocalDateTime.now(java.time.ZoneId.systemDefault()),
                 null);
         relatorioStore.save(solicitacao);
 

@@ -43,13 +43,22 @@ public record PessoaCreateDTO(
     }
 
     public Pessoa toDomain() {
-        String log = endereco != null && endereco.logradouro() != null ? endereco.logradouro() : logradouro;
-        String num = endereco != null && endereco.numero() != null ? endereco.numero() : numero;
-        String comp = endereco != null && endereco.complemento() != null ? endereco.complemento() : complemento;
-        String bai = endereco != null && endereco.bairro() != null ? endereco.bairro() : bairro;
-        String c = endereco != null && endereco.cep() != null ? endereco.cep() : cep;
-        String cid = endereco != null && endereco.cidade() != null ? endereco.cidade() : cidade;
-        String est = endereco != null && endereco.estado() != null ? endereco.estado() : estado;
+        String log = logradouro;
+        String num = numero;
+        String comp = complemento;
+        String bai = bairro;
+        String c = cep;
+        String cid = cidade;
+        String est = estado;
+        if (endereco != null) {
+            log = preferir(endereco.logradouro(), log);
+            num = preferir(endereco.numero(), num);
+            comp = preferir(endereco.complemento(), comp);
+            bai = preferir(endereco.bairro(), bai);
+            c = preferir(endereco.cep(), c);
+            cid = preferir(endereco.cidade(), cid);
+            est = preferir(endereco.estado(), est);
+        }
 
         Endereco end = null;
         if (log != null || c != null || cid != null || est != null || bai != null) {
@@ -57,5 +66,8 @@ public record PessoaCreateDTO(
         }
 
         return new Pessoa(null, nome, end, ativo);
+    }
+    private static String preferir(String aninhado, String original) {
+        return aninhado != null ? aninhado : original;
     }
 }

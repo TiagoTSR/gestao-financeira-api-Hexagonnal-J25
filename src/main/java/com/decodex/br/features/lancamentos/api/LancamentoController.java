@@ -44,6 +44,25 @@ public class LancamentoController implements LancamentoControllerDoc {
         this.mapper = mapper;
     }
 
+    @org.springframework.web.bind.annotation.ModelAttribute("lancamentoFilter")
+    public LancamentoFilter criarFiltroComAliases(
+            @RequestParam(name = "data_vencimento_de", required = false)
+            @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate inicio,
+            @RequestParam(name = "data_vencimento_ate", required = false)
+            @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate fim,
+            @RequestParam(name = "data_pagamento", required = false)
+            @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate pagamento,
+            @RequestParam(name = "categoria_id", required = false) java.util.UUID categoriaId,
+            @RequestParam(name = "pessoa_id", required = false) java.util.UUID pessoaId) {
+        LancamentoFilter filtro = new LancamentoFilter();
+        filtro.setDataVencimentoDe(inicio);
+        filtro.setDataVencimentoAte(fim);
+        filtro.setDataPagamento(pagamento);
+        filtro.setCategoriaId(categoriaId);
+        filtro.setPessoaId(pessoaId);
+        return filtro;
+    }
+
     @GetMapping(value = {"", "/paginada"})
     public ResponseEntity<PageResult<LancamentoResponseDTO>> findAll(
             LancamentoFilter filter,
@@ -56,8 +75,8 @@ public class LancamentoController implements LancamentoControllerDoc {
             @RequestParam(name = "direction", required = false) String direction,
             @RequestParam(name = "direcao", required = false) String direcao) {
 
-        int resolvedPage = page != null ? page : (pagina != null ? pagina : 0);
-        int resolvedSize = size != null ? size : (tamanho != null ? tamanho : 10);
+        int resolvedPage = page != null ? page : java.util.Objects.requireNonNullElse(pagina, 0);
+        int resolvedSize = size != null ? size : java.util.Objects.requireNonNullElse(tamanho, 10);
         String resolvedSort = sort != null ? sort : ordenarPor;
         String resolvedDir = direction != null ? direction : direcao;
 

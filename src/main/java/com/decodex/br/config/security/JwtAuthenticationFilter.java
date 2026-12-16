@@ -48,7 +48,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 if (xTenant != null && !xTenant.isBlank()) {
                     try {
                         TenantContext.setTenantId(UUID.fromString(xTenant));
-                    } catch (IllegalArgumentException ignored) {
+                    } catch (IllegalArgumentException _) {
+                        // Cabeçalhos de tenant inválidos não alteram o contexto.
                     }
                 }
             }

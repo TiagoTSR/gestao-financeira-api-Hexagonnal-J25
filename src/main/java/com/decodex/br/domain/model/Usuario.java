@@ -8,27 +8,29 @@ import static com.decodex.br.domain.validations.UsuarioValidation.validarUsernam
 
 public class Usuario {
 
-    private UUID id;
-    private String username;
+    private static final UUID TENANT_PADRAO = UUID.fromString("00000000-0000-0000-0000-000000000001");
+
+    private final UUID id;
+    private final String username;
     private Senha password;
     private String email;
-    private UUID tenantId;
+    private final UUID tenantId;
 
     public Usuario(UUID id, String username, String password, String email, UUID tenantId) {
         this.id = id;
         this.username = validarUsername(username);
         this.password = new Senha(password);
         this.email = validarEmail(email);
-        this.tenantId = tenantId != null ? tenantId : UUID.fromString("00000000-0000-0000-0000-000000000001");
+        this.tenantId = tenantId != null ? tenantId : TENANT_PADRAO;
     }
 
     @Default
     public Usuario(UUID id, String username, String password, String email) {
-        this(id, username, password, email, UUID.fromString("00000000-0000-0000-0000-000000000001"));
+        this(id, username, password, email, TENANT_PADRAO);
     }
 
     public Usuario(String username, String password, String email) {
-        this(null, username, password, email, UUID.fromString("00000000-0000-0000-0000-000000000001"));
+        this(null, username, password, email, TENANT_PADRAO);
     }
 
     public void alterarSenha(String novoHash) {

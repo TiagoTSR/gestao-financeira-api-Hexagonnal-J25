@@ -7,9 +7,6 @@ public class CategoriaFilter {
 	private UUID id;
     private String nome;
 
-    public CategoriaFilter() {
-    }
-
 	public UUID getId() {
 		return id;
 	}
