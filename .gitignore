@@ -9,6 +9,9 @@ replay_pid*
 # Logs
 *.log
 
+# Relatório local do SonarQube
+reports/levantamento-sonarqube-angular.md
+
 HISTORICO.md
 
 # Environment
